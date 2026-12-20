@@ -1,0 +1,95 @@
+<% if @ticket.processing? %>
+  <% content_for :head do %><meta http-equiv="refresh" content="3"><% end %>
+<% end %>
+
+<p><%= link_to "← Tickets", root_path, class: "muted" %></p>
+
+<div class="page-head">
+  <div>
+    <h1><%= @ticket.title %></h1>
+    <p class="muted"><%= @ticket.customer %> · <%= format_time(@ticket.created_at) %></p>
+  </div>
+  <div class="head-badges"><%= category_badge(@ticket.category) %> <%= severity_badge(@ticket.severity) %> <%= status_badge(@ticket) %></div>
+</div>
+
+<div class="grid">
+  <div class="col-main">
+    <section class="card">
+      <h2>Mensagem do cliente</h2>
+      <p class="quote"><%= simple_format(@ticket.body) %></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Rota escolhida pelo orquestrador</h2>
+        <% unless @ticket.processing? %>
+          <%= button_to "Reprocessar", reprocess_ticket_path(@ticket), class: "btn btn-small" %>
+        <% end %>
+      </div>
+      <% if @ticket.route.present? %>
+        <ol class="route">
+          <% @ticket.route.each do |step| %>
+            <% run = @ticket.agent_runs.find { _1.agent == step } %>
+            <li class="route-step <%= run ? "done" : "skipped" %>">
+              <%= TicketOrchestrator::AGENTS[step.to_sym].label %>
+              <% unless run || @ticket.processing? %><span class="muted">(pulado)</span><% end %>
+            </li>
+          <% end %>
+        </ol>
+        <p class="muted small">A revisão de spec só roda quando a regra está ambígua ou não existe.</p>
+      <% else %>
+        <p class="muted">A rota aparece depois da triagem.</p>
+      <% end %>
+    </section>
+
+    <section>
+      <h2 class="section-title">Trabalho dos agentes</h2>
+      <% if @ticket.processing? && @ticket.agent_runs.empty? %><p class="muted">Iniciando…</p><% end %>
+      <% @ticket.agent_runs.each do |run| %>
+        <details class="card agent agent-<%= run.status %>" <%= "open" if run.agent.in?(%w[triage rule_research spec_review prioritizer]) %>>
+          <summary>
+            <span class="agent-num"><%= run.position %></span>
+            <span class="agent-name"><%= run.label %></span>
+            <span class="agent-desc muted"><%= run.agent_class.description %></span>
+            <span class="agent-meta muted">
+              <% if run.status == "rodando" %>trabalhando…<% else %><%= (run.duration_ms.to_i / 1000.0).round(1) %> s · <%= run.input_tokens.to_i + run.output_tokens.to_i %> tokens<% end %>
+            </span>
+          </summary>
+          <% if run.error.present? %><p class="error-box"><%= run.error %></p><% end %>
+          <% if run.output.present? %><div class="agent-output"><%= render_output(run.output) %></div><% end %>
+        </details>
+      <% end %>
+      <% if @ticket.status == "erro" %><p class="error-box"><%= @ticket.error_message %></p><% end %>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card review">
+      <h2>Revisão humana</h2>
+      <% case @ticket.status %>
+      <% when "aguardando_revisao" %>
+        <p class="muted small">Leia, ajuste se precisar e aprove. Nada é enviado ao cliente sem a sua aprovação.</p>
+        <%= form_with url: approve_ticket_path(@ticket), method: :post do |f| %>
+          <%= f.text_area :final_response, value: @ticket.draft_response, rows: 14 %>
+          <%= f.submit "Aprovar resposta", class: "btn btn-primary btn-block" %>
+        <% end %>
+        <% notes = @ticket.agent_runs.find { _1.agent == "response_writer" }&.output&.dig("pontos_de_atencao_para_revisor") %>
+        <% if notes.present? %>
+          <h3>Pontos de atenção</h3>
+          <ul class="small"><% notes.each do |note| %><li><%= note %></li><% end %></ul>
+        <% end %>
+      <% when "respondido" %>
+        <p class="ok-box">Aprovada em <%= format_time(@ticket.approved_at) %> · <%= @ticket.edited_by_human ? "com edição" : "sem edição" %></p>
+        <div class="final"><%= simple_format(@ticket.final_response) %></div>
+      <% when "erro" %>
+        <p class="muted">Corrija o problema e clique em Reprocessar.</p>
+      <% else %>
+        <p class="muted">Os agentes ainda estão trabalhando. A página se atualiza sozinha.</p>
+      <% end %>
+    </section>
+    <section class="card small">
+      <h3>Custo deste ticket</h3>
+      <p><%= @ticket.agent_runs.size %> agentes · <%= (@ticket.total_duration_ms / 1000.0).round(1) %> s · <%= number_with_delimiter(@ticket.total_tokens, delimiter: ".") %> tokens</p>
+    </section>
+  </aside>
+</div>

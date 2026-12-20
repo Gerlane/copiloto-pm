@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= content_for(:title) || "Copiloto de PM" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <%= link_to root_path, class: "brand" do %>
+          <span class="brand-mark">◆</span> Copiloto de PM
+        <% end %>
+        <span class="topbar-note">Orquestrador de agentes para tickets do <strong>Fluxa</strong> <span class="muted">(produto fictício)</span></span>
+        <% if Llm.fake? %><span class="pill-fake">modo fake</span><% end %>
+      </div>
+    </header>
+    <main class="wrap">
+      <% if notice %><p class="flash"><%= notice %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

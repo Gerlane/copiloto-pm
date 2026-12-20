@@ -1,0 +1,14 @@
+<div class="page-head"><h1>Novo ticket</h1></div>
+
+<%= form_with model: @ticket, class: "card form" do |f| %>
+  <% if @ticket.errors.any? %>
+    <p class="error-box">Preencha o título e a mensagem.</p>
+  <% end %>
+  <label>Cliente <%= f.text_field :customer, placeholder: "Ex.: Marina, da Construtora Horizonte" %></label>
+  <label>Título <%= f.text_field :title, placeholder: "Ex.: Não consigo exportar o relatório" %></label>
+  <label>Mensagem do cliente <%= f.text_area :body, rows: 7, placeholder: "Cole aqui a mensagem como o cliente escreveu" %></label>
+  <div class="actions">
+    <%= f.submit "Enviar para os agentes", class: "btn btn-primary" %>
+    <%= link_to "Cancelar", root_path, class: "btn" %>
+  </div>
+<% end %>

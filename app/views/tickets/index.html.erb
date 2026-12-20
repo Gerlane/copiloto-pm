@@ -1,0 +1,34 @@
+<div class="page-head">
+  <div>
+    <h1>Tickets</h1>
+    <p class="muted">Cada ticket passa pelo orquestrador, que escolhe os agentes certos e entrega um rascunho para você revisar.</p>
+  </div>
+  <%= link_to "Novo ticket", new_ticket_path, class: "btn btn-primary" %>
+</div>
+
+<section class="metrics">
+  <div class="metric"><span class="metric-label">Tickets</span><span class="metric-value"><%= @metrics.total %></span></div>
+  <div class="metric"><span class="metric-label">Aprovadas sem edição</span><span class="metric-value"><%= metric_value(@metrics.approved_without_edit_rate, "%") %></span><span class="metric-hint">de <%= @metrics.answered.size %> respondidos</span></div>
+  <div class="metric"><span class="metric-label">Tempo médio dos agentes</span><span class="metric-value"><%= metric_value(@metrics.avg_duration_s, " s") %></span></div>
+  <div class="metric"><span class="metric-label">Tokens por ticket</span><span class="metric-value"><%= metric_value(@metrics.avg_tokens&.then { number_with_delimiter(_1, delimiter: ".") }) %></span></div>
+</section>
+
+<% if @tickets.empty? %>
+  <p class="empty">Nenhum ticket ainda. Rode <code>bin/rails db:seed</code> para carregar exemplos ou crie um novo.</p>
+<% else %>
+  <table class="table">
+    <thead><tr><th>Ticket</th><th>Cliente</th><th>Categoria</th><th>Severidade</th><th>Status</th><th>Recebido</th></tr></thead>
+    <tbody>
+      <% @tickets.each do |ticket| %>
+        <tr>
+          <td><%= link_to ticket.title, ticket, class: "ticket-link" %></td>
+          <td><%= ticket.customer %></td>
+          <td><%= category_badge(ticket.category) %></td>
+          <td><%= severity_badge(ticket.severity) %></td>
+          <td><%= status_badge(ticket) %></td>
+          <td class="muted"><%= format_time(ticket.created_at) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

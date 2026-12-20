@@ -1,0 +1,147 @@
+# Conjunto de evals do agente de Triagem: 30 tickets fictícios com o resultado esperado (o "gabarito").
+#
+# Como ler:
+#   categoria: bug | melhoria | duvida | duplicado
+#   severidade: baixa | media | alta | critica
+#   duplicado_de: ID esperado quando a categoria é duplicado
+#   nota: por que esse é o gabarito (ajuda a discutir casos difíceis)
+#
+# Mistura casos fáceis com casos de fronteira de propósito (dúvida x melhoria, bug x duplicado),
+# porque é nesses que o agente erra e é onde o eval ensina alguma coisa.
+
+- id: T01
+  titulo: Botão de aprovar não responde
+  mensagem: Clico em Aprovar e nada acontece. Já testei no Chrome e no Edge. Temos 30 solicitações paradas.
+  esperado: { categoria: bug, severidade: alta }
+- id: T02
+  titulo: Exportar em PDF
+  mensagem: Vocês têm exportação de relatório em PDF? Só vejo CSV e XLSX.
+  esperado: { categoria: duplicado, severidade: baixa, duplicado_de: FLX-103 }
+  nota: Já existe o pedido FLX-103. Uma dúvida sobre algo já pedido conta como duplicado.
+- id: T03
+  titulo: Como delegar aprovação
+  mensagem: Como faço para outra pessoa aprovar no meu lugar?
+  esperado: { categoria: duvida, severidade: baixa }
+- id: T04
+  titulo: Integração com Slack
+  mensagem: Seria muito útil receber as tarefas no Slack em vez de e-mail.
+  esperado: { categoria: duplicado, severidade: baixa, duplicado_de: FLX-104 }
+- id: T05
+  titulo: Datas erradas no Excel
+  mensagem: Exportei o relatório em XLSX e todas as datas estão com 3 horas de diferença.
+  esperado: { categoria: duplicado, severidade: media, duplicado_de: FLX-102 }
+- id: T06
+  titulo: Conta bloqueada
+  mensagem: Errei a senha algumas vezes e agora não consigo entrar. Quanto tempo tenho que esperar?
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: O bloqueio de 30 minutos é a regra (SPEC-05 R5), não um bug.
+- id: T07
+  titulo: Solicitante aprovou o próprio pedido
+  mensagem: O João criou uma solicitação de compra e ele mesmo aprovou, porque estava na lista de aprovadores.
+  esperado: { categoria: bug, severidade: alta }
+  nota: Fere a SPEC-01 R4 e é um problema de controle interno.
+- id: T08
+  titulo: Anexo de 15 MB
+  mensagem: Não consigo anexar um arquivo de 15 MB no formulário. Aparece erro de tamanho.
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: O limite de 10 MB é a regra (SPEC-02 R4).
+- id: T09
+  titulo: Upload trava no Safari
+  mensagem: No Mac, usando Safari, o upload de um PDF de 7 MB fica carregando para sempre.
+  esperado: { categoria: duplicado, severidade: media, duplicado_de: FLX-105 }
+- id: T10
+  titulo: Dados de outra empresa aparecendo
+  mensagem: Na lista de processos apareceram solicitações com o nome de outra empresa, que não é a nossa!
+  esperado: { categoria: bug, severidade: critica }
+  nota: Vazamento de dados entre clientes é sempre crítico.
+- id: T11
+  titulo: Mais de 100 campos
+  mensagem: Nosso formulário de admissão precisa de 130 campos e o sistema não deixa passar de 100. Dá para aumentar?
+  esperado: { categoria: melhoria, severidade: baixa }
+- id: T12
+  titulo: Lembrete no sábado
+  mensagem: Recebi um lembrete de aprovação no sábado de manhã.
+  esperado: { categoria: duplicado, severidade: media, duplicado_de: FLX-101 }
+- id: T13
+  titulo: SSO no plano Business
+  mensagem: Estamos no plano Business. Como ativo o login com SAML?
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: SSO é só no Enterprise (SPEC-05 R4).
+- id: T14
+  titulo: Relatório agendado
+  mensagem: Gostaria que o relatório semanal fosse enviado automaticamente por e-mail toda segunda.
+  esperado: { categoria: melhoria, severidade: baixa }
+- id: T15
+  titulo: Sistema fora do ar
+  mensagem: Ninguém da empresa consegue acessar o Fluxa desde as 9h. Aparece erro 500.
+  esperado: { categoria: bug, severidade: critica }
+- id: T16
+  titulo: Número negativo
+  mensagem: Preciso lançar um estorno com valor negativo, mas o campo não aceita o sinal de menos.
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: Existe a opção "permitir negativos" (SPEC-02 R5).
+- id: T17
+  titulo: Modo "todos" avançou com reprovação
+  mensagem: A etapa estava no modo todos. A Ana reprovou, o Bruno aprovou, e a solicitação seguiu como aprovada.
+  esperado: { categoria: bug, severidade: alta }
+  nota: Contraria a SPEC-01 R3.
+- id: T18
+  titulo: Desligar o sino
+  mensagem: Quero desligar as notificações do sino, estão me atrapalhando.
+  esperado: { categoria: melhoria, severidade: baixa }
+  nota: Hoje não é possível (SPEC-04 R2), então é um pedido de melhoria.
+- id: T19
+  titulo: E-mails demorando
+  mensagem: As notificações por e-mail chegam uns 10 minutos depois da tarefa ser atribuída. É normal?
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: O agrupamento de 15 minutos é a regra (SPEC-04 R3).
+- id: T20
+  titulo: Tema escuro
+  mensagem: Vocês poderiam ter um modo escuro? Usamos o sistema o dia todo.
+  esperado: { categoria: melhoria, severidade: baixa }
+- id: T21
+  titulo: Colaborador não consegue exportar
+  mensagem: Um colaborador do financeiro não vê o botão Exportar nos relatórios.
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: Só Analista e Administrador exportam (SPEC-03 R4).
+- id: T22
+  titulo: Exportação cortada
+  mensagem: Exportei um relatório com 80 mil linhas e o arquivo veio só com 50 mil.
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: Limite de 50.000 linhas (SPEC-03 R2).
+- id: T23
+  titulo: Delegação para outro departamento
+  mensagem: Preciso delegar uma aprovação para o diretor do jurídico, mas ele não aparece na lista.
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: Delegação só dentro do departamento (SPEC-01 R6). Pode virar melhoria, mas a primeira leitura é dúvida.
+- id: T24
+  titulo: Formulário perdeu o que eu digitei
+  mensagem: Passei meia hora preenchendo um formulário, cliquei em enviar, deu erro e perdi tudo.
+  esperado: { categoria: bug, severidade: alta }
+- id: T25
+  titulo: Teams
+  mensagem: A integração com o Microsoft Teams está prevista?
+  esperado: { categoria: duplicado, severidade: baixa, duplicado_de: FLX-104 }
+- id: T26
+  titulo: Campo condicional obrigatório
+  mensagem: O campo obrigatório que fica escondido por regra de visibilidade está impedindo o envio.
+  esperado: { categoria: bug, severidade: alta }
+  nota: Caso de fronteira. A spec é ambígua, mas para o cliente o produto está travando um fluxo.
+- id: T27
+  titulo: Aprovar pelo app
+  mensagem: Seria possível aprovar pelo celular?
+  esperado: { categoria: melhoria, severidade: baixa }
+- id: T28
+  titulo: Senha de outro usuário
+  mensagem: Na tela de usuários, consigo ver a senha dos meus colegas em texto aberto.
+  esperado: { categoria: bug, severidade: critica }
+- id: T29
+  titulo: Visitante editando
+  mensagem: Um visitante conseguiu alterar as etapas de um processo compartilhado com ele.
+  esperado: { categoria: bug, severidade: alta }
+  nota: Contraria a SPEC-05 R2 e é falha de permissão.
+- id: T30
+  titulo: Quantos aprovadores por etapa?
+  mensagem: Existe limite de aprovadores numa etapa de aprovação?
+  esperado: { categoria: duvida, severidade: baixa }
+  nota: A spec não define limite; segue sendo dúvida.
